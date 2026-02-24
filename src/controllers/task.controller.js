@@ -46,6 +46,7 @@ export class TaskController {
     }
 
     this.taskService.delete(id);
+    res.status(200).json({ message: "task deleted" });
   }
 
   // edit
