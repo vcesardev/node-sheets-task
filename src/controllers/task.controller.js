@@ -4,13 +4,19 @@ export class TaskController {
   taskService = new TaskService();
   // get all
 
-  list(req, res) {
-    const tasks = this.taskService.list();
-    res.json(tasks);
+  async list(req, res) {
+    const page = Number.parseInt(req.query.page, 10) || 1;
+    const limit = Number.parseInt(req.query.limit, 10) || 20;
+
+    const tasks = this.taskService.list(page, limit);
+
+    res.json({
+      ...tasks,
+    });
   }
   // find
 
-  findById(req, res) {
+  async findById(req, res) {
     const { id } = req.params;
 
     const task = this.taskService.findById(id);
@@ -23,7 +29,7 @@ export class TaskController {
   }
   // create
 
-  create(req, res) {
+  async create(req, res) {
     const { title, description } = req.body;
 
     if (!title || !description) {
@@ -37,7 +43,7 @@ export class TaskController {
   }
   // delete
 
-  delete(req, res) {
+  async delete(req, res) {
     const { id } = req.params;
     const task = this.taskService.findById(id);
 
@@ -51,7 +57,7 @@ export class TaskController {
 
   // edit
 
-  edit(req, res) {
+  async edit(req, res) {
     const { id } = req.params;
     const { title, description } = req.body;
 
@@ -67,7 +73,7 @@ export class TaskController {
 
   //complete
 
-  completeTask(req, res) {
+  async completeTask(req, res) {
     const { id } = req.params;
     const task = this.taskService.findById(id);
 
@@ -77,5 +83,18 @@ export class TaskController {
 
     const taskCompleted = this.taskService.completeTask(id);
     res.status(200).json(taskCompleted);
+  }
+
+  //import
+
+  async import(req, res) {
+    console.log(req.file);
+    if (!req.file) {
+      return res.status(400).json({ message: "Nenhum arquivo enviado" });
+    }
+
+    const result = await this.taskService.importFiles(req.file);
+
+    return res.json(result);
   }
 }
